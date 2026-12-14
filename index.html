@@ -176,7 +176,7 @@ function botAbility(en,target,now){
    if(en.name==='Thanatos')target.markUntil=now+3500;
    burst(target.group.position.clone().add(new THREE.Vector3(0,1.5,0)),color,1.35);used=true;
   } else if(en.name==='Hydra'&&en.hp<en.max*.75){en.hp=Math.min(en.max,en.hp+65);used=true}
-  if(used)en.cdQ=now+7000;
+  if(used){en.cdQ=now+7000;en.abilityPose='q';en.abilityPoseUntil=now+520;}
  }
  if(en.cdE<now&&target&&dist>4&&dist<19){
   if(['Hermes','Thanatos','Perseus','Ares','Minotaur','Cerberus','Hades','Kronos'].includes(en.name)){
@@ -186,7 +186,7 @@ function botAbility(en,target,now){
    pos.x=clamp(pos.x,-27,27);pos.z=clamp(pos.z,-27,27);
    if(['Ares','Minotaur','Cerberus'].includes(en.name)&&pos.distanceTo(target.group.position)<6)target.hp-=en.name==='Minotaur'?48:36;
    burst(pos.clone().add(new THREE.Vector3(0,1,0)),color,1.1);
-   en.cdE=now+8500;
+   en.cdE=now+8500;en.abilityPose='e';en.abilityPoseUntil=now+520;
   }
  }
  if(en.cdE<now&&target&&dist<18){
@@ -198,7 +198,7 @@ function botAbility(en,target,now){
   else if(en.name==='Kronos'){en.hp=Math.min(en.max,en.hp+42);en.speed=en.baseSpeed*1.4;en.speedBoostUntil=now+1800;used=true;}
   else if(en.name==='Hades'){for(let foe of foes.filter(x=>x.group.position.distanceTo(pos)<7))foe.slowUntil=now+1800;used=true;}
   else if(en.name==='Perseus'){en.reflectUntil=now+1300;en.stealthUntil=now+900;used=true;}
-  if(used)en.cdE=now+8500;
+  if(used){en.cdE=now+8500;en.abilityPose='e';en.abilityPoseUntil=now+520;}
  }
  if(!en.ultCharge)en.ultCharge=0;
  if(en.ultCharge>=100)botUltimate(en,now);
