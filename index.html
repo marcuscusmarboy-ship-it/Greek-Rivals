@@ -171,12 +171,12 @@ function botAbility(en,target,now){
 }
 function botUltimate(en,now){
  const p=en.group.position,color=defs[en.name].color;
- heroEffect(en.name,p.clone().add(new THREE.Vector3(0,1.1,0)),color,1.65);
  const foes=entities.filter(x=>x.team!==en.team&&x.alive);
  const allies=entities.filter(x=>x.team===en.team&&x.alive);
  const nearbyF=foes.filter(x=>x.group.position.distanceTo(p)<({Zeus:22,Medusa:15,Hydra:19,Hades:14,Kronos:18,Hermes:18,Thanatos:17,Perseus:13}[en.name]||16));
  const nearbyA=allies.filter(x=>x.group.position.distanceTo(p)<18);
  if(en.ultCharge<100||!nearbyF.length&&!['Athena','Cerberus','Hades','Kronos'].includes(en.name))return;
+ heroEffect(en.name,p.clone().add(new THREE.Vector3(0,1.1,0)),color,1.65);
  en.ultCharge=0;en.ultReadyAt=now+18000;
  const hit=(amount)=>nearbyF.forEach(x=>{x.hp-=amount;burst(x.group.position.clone().add(new THREE.Vector3(0,1.5,0)),color,1.8)});
  switch(en.name){
