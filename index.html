@@ -254,10 +254,18 @@ if(!en.alive){if(en.respawnAt&&performance.now()>=en.respawnAt){en.hp=en.max;en.
   const foes=entities.filter(x=>x.team!==en.team&&x.alive);
   const allies=entities.filter(x=>x.team===en.team&&x.alive);
   const objective=new THREE.Vector3(0,0,0);
+  // Role-aware target scoring: pressure vulnerable rivals and threats on the point.
   let target=foes.sort((a,b)=>{
-   const da=en.group.position.distanceTo(a.group.position)+(a.hp/a.max)*3;
-   const db=en.group.position.distanceTo(b.group.position)+(b.hp/b.max)*3;
-   return da-db;
+   const score=foe=>{
+    const distance=en.group.position.distanceTo(foe.group.position);
+    const health=(foe.hp/foe.max)*4.5;
+    const marked=foe.markUntil>performance.now()?-3.5:0;
+    const onPoint=foe.group.position.length()<8.5?-2.2:0;
+    const strategistPenalty=role==='STRATEGIST'&&distance<7?2.5:0;
+    const shadowBonus=role==='SHADOW'&&foe.hp/foe.max<.55?-2.4:0;
+    return distance+health+marked+onPoint+strategistPenalty+shadowBonus;
+   };
+   return score(a)-score(b);
   })[0];
   const targetDist=target?en.group.position.distanceTo(target.group.position):Infinity;
   const role=defs[en.name].role;
@@ -265,12 +273,19 @@ if(!en.alive){if(en.respawnAt&&performance.now()>=en.respawnAt){en.hp=en.max;en.
   let destination=objective.clone();
   if(target&&targetDist<23){
    if(role==='STRATEGIST'){
-    const wounded=allies.filter(a=>a.hp/a.max<.78).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];
-    if(wounded&&wounded!==en&&wounded.group.position.distanceTo(en.group.position)<15)destination=wounded.group.position.clone();
+    const wounded=allies.filter(a=>a!==en&&a.hp/a.max<.82).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];
+    if(wounded&&wounded.group.position.distanceTo(en.group.position)<17)destination=wounded.group.position.clone();
     else if(targetDist<desired)destination=en.group.position.clone().sub(target.group.position.clone().sub(en.group.position).normalize().multiplyScalar(desired));
     else destination=target.group.position.clone();
+   }else if(role==='VANGUARD'){
+    destination=targetDist>desired?target.group.position.clone():objective.clone();
+   }else if(role==='SHADOW'){
+    const toward=target.group.position.clone().sub(en.group.position);toward.y=0;
+    const flank=new THREE.Vector3(-toward.z,0,toward.x).normalize().multiplyScalar(en.team===0?5:-5);
+    if(targetDist>desired)destination=target.group.position.clone().add(flank);
+    else if(targetDist<5)destination=en.group.position.clone().add(toward.normalize().multiplyScalar(-3));
+    else destination=en.group.position.clone().add(flank.multiplyScalar(.35));
    }else if(targetDist>desired)destination=target.group.position.clone();
-   else if(role==='SHADOW'&&targetDist<5)destination=en.group.position.clone().add(target.group.position.clone().sub(en.group.position).normalize().multiplyScalar(-3));
    else destination=en.group.position.clone();
   }
   const move=destination.sub(en.group.position);move.y=0;
