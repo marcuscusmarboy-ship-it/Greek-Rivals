@@ -234,7 +234,7 @@ function update(dt){time+=dt;let p=player.group.position;let activeTeamUp=teamUp
  for(let en of entities){
   const parts=en.group.userData;
   if(parts&&parts.armPivots){
-   const moving=(!en.player&&en.alive)?Math.min(1,en.speed/8): (en.player&&keys.w||en.player&&keys.a||en.player&&keys.s||en.player&&keys.d)?1:0;
+   const moved=parts.lastPos?en.group.position.distanceTo(parts.lastPos)>.012:false;parts.lastPos=en.group.position.clone();const moving=en.alive&&(moved||(en.player&&(keys.w||keys.a||keys.s||keys.d)))?1:0;
    const swing=Math.sin(time*10+(parts.phase||0))*moving*.48;
    parts.armPivots[0].rotation.x=swing;parts.armPivots[1].rotation.x=-swing;
    parts.legPivots[0].rotation.x=-swing;parts.legPivots[1].rotation.x=swing;
