@@ -58,6 +58,40 @@ function makeGod(name,team,isPlayer=false){
  if(name==='Hermes'){let wm=mat(0xf1d98a,.35,.35);for(let side of [-1,1]){let wing=new THREE.Mesh(new THREE.ConeGeometry(.28,.95,7),wm);wing.position.set(side*.72,2.8,-.05);wing.rotation.z=side*-.9;group.add(wing);let sandal=new THREE.Mesh(new THREE.BoxGeometry(.48,.12,.3),gold);sandal.position.set(side*.35,.22,0);group.add(sandal)}}
  if(name==='Thanatos'){let hood=new THREE.Mesh(new THREE.SphereGeometry(.55,12,10,0,Math.PI*2,0,Math.PI/1.5),mat(0x211f35));hood.position.set(0,2.78,-.08);group.add(hood);let scythe=new THREE.Mesh(new THREE.TorusGeometry(.55,.09,7,18,Math.PI),mat(0xaaa9bd,.25,.7));scythe.position.set(.95,2.2,0);scythe.rotation.z=1.2;group.add(scythe)}
  if(name==='Perseus'){let hm=mat(0xd8e4e8,.25,.6);for(let side of [-1,1]){let feather=new THREE.Mesh(new THREE.ConeGeometry(.16,.8,7),hm);feather.position.set(side*.45,3.05,0);feather.rotation.z=side*.8;group.add(feather)}let shield=new THREE.Mesh(new THREE.CylinderGeometry(.58,.58,.16,12),mat(0x9fb8c8,.2,.8));shield.rotation.x=Math.PI/2;shield.position.set(.95,1.75,.2);group.add(shield)}
+ // Shared articulated limbs give the roster a readable animated silhouette.
+ const limbMat=armor;
+ const armPivots=[],legPivots=[];
+ for(const side of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(side*.67,2.02,0);
+  const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.55,4,7),limbMat);upper.position.y=-.34;arm.add(upper);
+  const hand=new THREE.Mesh(new THREE.SphereGeometry(.17,8,7),skin);hand.position.y=-.72;arm.add(hand);group.add(arm);armPivots.push(arm);
+  const leg=new THREE.Group();leg.position.set(side*.3,.88,0);
+  const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.23,.62,4,7),limbMat);thigh.position.y=-.34;leg.add(thigh);
+  const boot=new THREE.Mesh(new THREE.BoxGeometry(.38,.2,.55),gold);boot.position.set(0,-.72,.12);leg.add(boot);group.add(leg);legPivots.push(leg);
+  const pauldron=new THREE.Mesh(new THREE.SphereGeometry(.31,10,8),gold);pauldron.position.set(side*.7,2.08,0);pauldron.scale.set(1,.72,1);group.add(pauldron);
+ }
+ // Hero-specific armor and silhouettes, beyond the shared base body.
+ const accent=(color)=>new THREE.MeshStandardMaterial({color,roughness:.48,metalness:.35});
+ if(name==='Zeus'||name==='Kronos'){
+  const mantle=new THREE.Mesh(new THREE.TorusGeometry(.72,.12,8,20),accent(name==='Zeus'?0x9edfff:0xf4d477));mantle.position.y=2.12;mantle.rotation.x=Math.PI/2;group.add(mantle);
+ }
+ if(name==='Athena'||name==='Perseus'){
+  const shield=new THREE.Mesh(new THREE.CylinderGeometry(.52,.52,.14,12),accent(name==='Athena'?0xe6c36f:0xb9d7e5));shield.rotation.x=Math.PI/2;shield.position.set(-.92,1.78,.16);group.add(shield);
+  const boss=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),accent(0xf8e6a9));boss.position.set(-.92,1.78,.25);group.add(boss);
+ }
+ if(name==='Ares'||name==='Minotaur'){
+  for(const side of [-1,1]){const spike=new THREE.Mesh(new THREE.ConeGeometry(.19,.68,6),accent(name==='Ares'?0xe5a05a:0xc5a17c));spike.position.set(side*.72,2.38,-.08);spike.rotation.z=side*-.45;group.add(spike)}
+ }
+ if(name==='Cerberus'||name==='Hydra'){
+  for(let n=0;n<3;n++){const plate=new THREE.Mesh(new THREE.SphereGeometry(.29,8,7),accent(name==='Cerberus'?0x8f6a9f:0x6bc49b));plate.position.set((n-1)*.4,1.38,-.38);plate.scale.set(1,.45,.7);group.add(plate)}
+ }
+ if(name==='Hades'||name==='Thanatos'){
+  const mantle=new THREE.Mesh(new THREE.ConeGeometry(.92,1.8,7),accent(name==='Hades'?0x46315f:0x28263d));mantle.position.set(0,1.52,.62);mantle.rotation.x=-.12;group.add(mantle);
+ }
+ if(name==='Hermes'){
+  for(const side of [-1,1]){const fin=new THREE.Mesh(new THREE.ConeGeometry(.12,.72,5),accent(0xf5dc91));fin.position.set(side*.72,.42,.08);fin.rotation.z=side*.75;group.add(fin)}
+ }
+ group.userData={armPivots,legPivots,phase:Math.random()*Math.PI*2};
  const hp=d.hp;group.position.set((Math.random()-.5)*38,0,(Math.random()-.5)*38);scene.add(group);
  const ent={name,team,group,hp,max:hp,speed:d.speed,baseSpeed:d.speed,player:isPlayer,cdQ:0,cdE:0,ai:Math.random()*2,attack:0,alive:true,respawnAt:0,stunUntil:0,slowUntil:0,regenUntil:0};entities.push(ent);return ent;
 }
@@ -197,7 +231,16 @@ function botUltimate(en,now){
 }
 function update(dt){time+=dt;let p=player.group.position;let activeTeamUp=teamUps.find(t=>(t[0]===selected||t[1]===selected)&&entities.some(e=>e.team===0&&e.alive&&e.name===(t[0]===selected?t[1]:t[0])&&e.group.position.distanceTo(p)<12));if(activeTeamUp){if(activeTeamUp[2]==='STONE & SHIELD')player.hp=Math.min(player.max,player.hp+2*dt);if(activeTeamUp[2]==='THUNDER THROUGH TIME'&&selected==='Zeus')ult=Math.min(100,ult+1.5*dt);}if(player.alive){let v=new THREE.Vector3((keys.d?1:0)-(keys.a?1:0),0,(keys.s?1:0)-(keys.w?1:0));if(v.lengthSq())v.normalize();p.addScaledVector(v,player.speed*dt);p.x=THREE.MathUtils.clamp(p.x,-28,28);p.z=THREE.MathUtils.clamp(p.z,-28,28);let at=targetPoint();let dir=at.clone().sub(p);dir.y=0;if(dir.lengthSq()>.1)player.group.rotation.y=Math.atan2(dir.x,dir.z);
  if(keys[' ']&&player.cdE<performance.now()){} }
- for(let en of entities){if(!en.alive){if(en.respawnAt&&performance.now()>=en.respawnAt){en.hp=en.max;en.alive=true;en.group.position.set(en.player?0:(Math.random()-.5)*34,0,en.team===0?13:-13);scene.add(en.group);en.respawnAt=0;}continue}if(!en.player&&en.stunUntil<=performance.now()){
+ for(let en of entities){
+  const parts=en.group.userData;
+  if(parts&&parts.armPivots){
+   const moving=(!en.player&&en.alive)?Math.min(1,en.speed/8): (en.player&&keys.w||en.player&&keys.a||en.player&&keys.s||en.player&&keys.d)?1:0;
+   const swing=Math.sin(time*10+(parts.phase||0))*moving*.48;
+   parts.armPivots[0].rotation.x=swing;parts.armPivots[1].rotation.x=-swing;
+   parts.legPivots[0].rotation.x=-swing;parts.legPivots[1].rotation.x=swing;
+   en.group.position.y=en.alive?Math.abs(Math.sin(time*8+(parts.phase||0)))*.045*moving:0;
+  }
+if(!en.alive){if(en.respawnAt&&performance.now()>=en.respawnAt){en.hp=en.max;en.alive=true;en.group.position.set(en.player?0:(Math.random()-.5)*34,0,en.team===0?13:-13);scene.add(en.group);en.respawnAt=0;}continue}if(!en.player&&en.stunUntil<=performance.now()){
   const foes=entities.filter(x=>x.team!==en.team&&x.alive);
   const allies=entities.filter(x=>x.team===en.team&&x.alive);
   const objective=new THREE.Vector3(0,0,0);
