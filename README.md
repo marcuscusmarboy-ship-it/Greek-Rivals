@@ -1,25 +1,30 @@
 # GREEK RIVALS
 
-A browser-playable 3D arena prototype inspired by mythological team hero shooters.
+A browser-playable, third-person 3D mythological arena game. Choose an Olympian champion, fight alongside AI teammates, contest the central sanctuary, and charge your ultimate by taking part in the battle.
 
-## Run it
+## Play
 
-Open **[index.html](./index.html)** in a modern browser while connected to the internet. The prototype loads Three.js as an ES module from jsDelivr, so it needs network access. For the most reliable local run, use VS Code Live Server or run:
+After GitHub Pages is enabled and the deployment workflow completes, the game will be available at:
+
+https://marcuscusmarboy-ship-it.github.io/Greek-Rivals/
+
+You can also run it locally. Clone the repository, then from its folder run:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then visit http://localhost:8000.
+Open http://localhost:8000 in a modern browser. An internet connection is required because Three.js is loaded from jsDelivr.
 
-## Current prototype
+## Current playable build
 
 - Third-person 3D arena set in a stylized Olympian sanctuary.
-- Select Zeus, Athena, or Ares.
-- Player movement, mouse aiming, projectile attacks, dash, Q/E abilities, and an ultimate.
-- AI-controlled allies and opponents fill the arena.
-- Capture the central sanctuary to earn points; first team to 100 wins (or highest score at time limit).
-- Health, team score, objective timer, and victory/defeat screen.
+- Choose Zeus, Athena, or Ares, each with distinct health, movement, and ability behavior.
+- WASD movement, mouse aiming, projectile attacks, dash, Q/E abilities, and R ultimate.
+- Five AI allies and six AI opponents populate each match.
+- AI fighters attack opponents, move around the arena, and return after a respawn delay.
+- Capture the central sanctuary to earn team points.
+- Three-minute match timer, score limit, health display, ultimate charge, elimination/death stats, pause screen, and victory/defeat screen.
 
 ## Controls
 
@@ -30,14 +35,22 @@ Then visit http://localhost:8000.
 | Left click | Basic attack |
 | Q / E | Hero abilities |
 | Shift | Dash |
-| R | Ultimate (charges as you defeat opponents) |
+| R | Ultimate (charges during combat) |
+| Escape | Pause / resume |
 
-## Next development targets
+## Current scope
 
-1. Replace placeholder character meshes with distinct hero models and animations.
-2. Improve bot navigation, team coordination, and objective behavior.
-3. Add more gods, maps, team-up abilities, sound, and visual effects.
-4. Add networking and authoritative 6v6 multiplayer.
-5. Add accessibility, settings, and performance options.
+This is a playable single-player-versus-AI foundation, not yet a finished commercial game or online 6v6 service. It does not currently include real network multiplayer, matchmaking, account progression, controller support, or a full roster of gods. The characters use prototype 3D meshes rather than final animated character models.
 
-This is an early playable prototype, not a finished online 6v6 game.
+## Development roadmap
+
+1. Distinct hero models, animations, sound, and more readable ability effects.
+2. Smarter AI navigation, team roles, objective tactics, and balanced respawns.
+3. Expand the roster with more Greek gods, heroes, and team-up abilities.
+4. Add additional maps and game modes.
+5. Add settings, accessibility, controller support, and performance options.
+6. Build authoritative online multiplayer and matchmaking.
+
+## Deployment
+
+The workflow in `.github/workflows/pages.yml` deploys the static game to GitHub Pages when changes are pushed to `main`. In the repository's **Settings → Pages**, choose **GitHub Actions** as the build and deployment source if Pages has not been enabled yet.
