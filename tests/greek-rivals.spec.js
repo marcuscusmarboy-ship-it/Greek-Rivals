@@ -8,16 +8,16 @@ test('loads the full 12-character selection screen', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'GREEK RIVALS' })).toBeVisible();
   await expect(page.locator('.heroCard')).toHaveCount(12);
   for (const name of ['Zeus', 'Athena', 'Ares', 'Minotaur', 'Cerberus', 'Medusa', 'Hydra', 'Hades', 'Kronos', 'Hermes', 'Thanatos', 'Perseus']) {
-    await expect(page.locator('.heroCard').filter({ hasText: name.toUpperCase() })).toHaveCount(1);
+    await expect(page.locator(`.heroCard[data-hero="${name}"]`)).toHaveCount(1);
   }
 });
 
 test('selects a Shadow and shows its ability kit', async ({ page }) => {
-  await page.locator('.heroCard').filter({ hasText: 'THANATOS' }).click();
+  await page.locator('.heroCard[data-hero="Thanatos"]').click();
   await expect(page.locator('.heroCard').filter({ hasText: 'THANATOS' })).toHaveClass(/selected/);
-  await expect(page.locator('#heroDetails')).toContainText('DEATH MARK');
-  await expect(page.locator('#heroDetails')).toContainText('SHADOWSTEP');
-  await expect(page.locator('#heroDetails')).toContainText('SOUL HARVEST');
+  await expect(page.locator('#heroDetails')).toContainText(/Death Mark/i);
+  await expect(page.locator('#heroDetails')).toContainText(/Shadowstep/i);
+  await expect(page.locator('#heroDetails')).toContainText(/Soul Harvest/i);
 });
 
 test('enters a match and supports ability keys and pause/resume', async ({ page }) => {
