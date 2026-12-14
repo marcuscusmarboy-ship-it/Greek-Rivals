@@ -136,15 +136,42 @@ function ability(key){if(!running||!player.alive)return;let now=performance.now(
  else if(selected==='Thanatos'){let en=entities.filter(e=>e.team===1&&e.alive&&e.group.position.distanceTo(p)<20).sort((a,b)=>a.group.position.distanceTo(p)-b.group.position.distanceTo(p))[0];if(en){en.markUntil=now+5000;en.hp-=38;burst(en.group.position.clone().add(new THREE.Vector3(0,1.5,0)),0x9d8ad1,1.5)}say('DEATH MARK!')}
  else if(selected==='Perseus'){player.reflectUntil=now+2200;burst(p.clone().add(new THREE.Vector3(0,1,0)),0xbdeaff,2);say('MIRROR GUARD!')}
  else{for(let en of entities.filter(e=>e.team===1&&e.alive&&e.group.position.distanceTo(p)<9)){en.hp-=35;burst(en.group.position.clone().add(new THREE.Vector3(0,1,0)),0xff5544)}say('WAR CRY!')}}
- if(key==='e'){player.cdE=now+6000;let dir=targetPoint().sub(p);dir.y=0;dir.normalize();let dist=['Ares','Minotaur'].includes(selected)?9:6;p.addScaledVector(dir,dist);p.x=clamp(p.x,-27,27);p.z=clamp(p.z,-27,27);burst(p.clone().add(new THREE.Vector3(0,1,0)),defs[selected].color,1.8);
- if(selected==='Hermes'){p.addScaledVector(dir,5);player.speed=player.baseSpeed*1.5;player.speedBoostUntil=now+1800}
- if(selected==='Thanatos'){let marked=entities.filter(e=>e.team===1&&e.alive&&e.markUntil>now).sort((a,b)=>a.group.position.distanceTo(p)-b.group.position.distanceTo(p))[0];if(marked){p.copy(marked.group.position.clone().add(new THREE.Vector3(0,0,2.5)));burst(marked.group.position.clone().add(new THREE.Vector3(0,1.5,0)),0x9d8ad1,2);marked.hp-=55}}
- if(selected==='Perseus'){player.stealthUntil=now+2600;player.group.visible=false;burst(p.clone().add(new THREE.Vector3(0,1,0)),0xbdeaff,1.8)}
- if(selected==='Ares'||selected==='Minotaur'||selected==='Cerberus'){for(let en of entities.filter(e=>e.team===1&&e.alive&&e.group.position.distanceTo(p)<(selected==='Minotaur'?7:5))){en.hp-=selected==='Minotaur'?75:60;en.group.position.addScaledVector(dir,2)}}
- if(selected==='Medusa'||selected==='Hydra'){for(let i=-1;i<=1;i++){let side=new THREE.Vector3(-dir.z,0,dir.x).multiplyScalar(i*.7);shoot(p.clone().add(new THREE.Vector3(0,2,0)),p.clone().addScaledVector(dir,16).add(side),0,selected==='Hydra'?30:25,defs[selected].color,26)}}
- if(selected==='Hades'){for(let en of entities.filter(e=>e.team===1&&e.alive&&e.group.position.distanceTo(p)<7))en.slowUntil=now+2500}
- if(selected==='Kronos'){p.addScaledVector(dir,-3);player.hp=Math.min(player.max,player.hp+45)}
- say(defs[selected].e+'!')}
+ if(key==='e'){
+  player.cdE=now+6500;
+  const aim=targetPoint().sub(p);aim.y=0;if(aim.lengthSq()<.01)aim.set(0,0,1);aim.normalize();
+  const enemies=()=>entities.filter(e=>e.team===1&&e.alive);
+  const allies=()=>entities.filter(e=>e.team===0&&e.alive);
+  const move=(distance)=>{p.addScaledVector(aim,distance);p.x=clamp(p.x,-27,27);p.z=clamp(p.z,-27,27);};
+  const impact=(radius,damage,stun=0)=>{for(const foe of enemies())if(foe.group.position.distanceTo(p)<radius){foe.hp-=damage;if(stun)foe.stunUntil=now+stun;foe.group.position.addScaledVector(aim,1.4);burst(foe.group.position.clone().add(new THREE.Vector3(0,1.3,0)),defs[selected].color,1.25);}};
+  if(selected==='Zeus'){
+   move(5.5);for(const foe of enemies().filter(e=>e.group.position.distanceTo(p)<11).slice(0,3)){foe.hp-=38;burst(foe.group.position.clone().add(new THREE.Vector3(0,1.5,0)),0x72d5ff,1.4)}say('THUNDERSTEP!');
+  }else if(selected==='Athena'){
+   move(7);impact(3.2,38);for(const ally of allies())if(ally.group.position.distanceTo(p)<7)ally.hp=Math.min(ally.max,ally.hp+22);say('SPEAR LUNGE!');
+  }else if(selected==='Ares'){
+   move(9);impact(5.5,58,350);say('BLADE RUSH!');
+  }else if(selected==='Minotaur'){
+   move(10);impact(6.5,72,650);say('BULL CHARGE!');
+  }else if(selected==='Cerberus'){
+   move(7.5);impact(4.5,35);for(const ally of allies())if(ally.group.position.distanceTo(p)<8)ally.hp=Math.min(ally.max,ally.hp+32);burst(p.clone().add(new THREE.Vector3(0,1,0)),0x9d70df,2);say('HELLHOUND LEAP!');
+  }else if(selected==='Medusa'){
+   for(let i=-1;i<=1;i++){const side=new THREE.Vector3(-aim.z,0,aim.x).multiplyScalar(i*.16);shoot(p.clone().add(new THREE.Vector3(0,2,0)),p.clone().addScaledVector(aim,18).add(side),0,34,defs[selected].color,29)}say('SERPENT VOLLEY!');
+  }else if(selected==='Hydra'){
+   for(let i=-2;i<=2;i++){const side=new THREE.Vector3(-aim.z,0,aim.x).multiplyScalar(i*.24);shoot(p.clone().add(new THREE.Vector3(0,2,0)),p.clone().addScaledVector(aim,17).add(side),0,28,defs[selected].color,25)}player.regenUntil=now+1800;say('VENOM FAN!');
+  }else if(selected==='Hades'){
+   move(6);for(const foe of enemies())if(foe.group.position.distanceTo(p)<8)foe.slowUntil=now+2800;burst(p.clone().add(new THREE.Vector3(0,1,0)),0x7556a8,2);say('SHADE STEP!');
+  }else if(selected==='Kronos'){
+   move(-5);player.hp=Math.min(player.max,player.hp+52);player.speed=player.baseSpeed*1.4;player.speedBoostUntil=now+2200;burst(p.clone().add(new THREE.Vector3(0,1,0)),0xc59b43,2);say('CHRONO SHIFT!');
+  }else if(selected==='Hermes'){
+   move(6);move(3.5);player.speed=player.baseSpeed*1.55;player.speedBoostUntil=now+2200;impact(3.5,28);say('WINGED DASH!');
+  }else if(selected==='Thanatos'){
+   const marked=enemies().filter(e=>e.markUntil>now).sort((a,b)=>a.group.position.distanceTo(p)-b.group.position.distanceTo(p))[0];
+   if(marked){p.copy(marked.group.position.clone().add(new THREE.Vector3(0,0,2.5)));marked.hp-=58;burst(marked.group.position.clone().add(new THREE.Vector3(0,1.5,0)),0x9d8ad1,2)}
+   else move(7);say('SHADOWSTEP!');
+  }else if(selected==='Perseus'){
+   move(-5);player.stealthUntil=now+2600;player.group.visible=false;player.reflectUntil=now+900;burst(p.clone().add(new THREE.Vector3(0,1,0)),0xbdeaff,1.8);say('HELM OF INVISIBILITY!');
+  }
+  burst(p.clone().add(new THREE.Vector3(0,1,0)),defs[selected].color,1.15);
+ }
 }
 function ultimate(){player.abilityPose='r';player.abilityPoseUntil=performance.now()+700;heroEffect(selected,player.group.position.clone().add(new THREE.Vector3(0,1.2,0)),defs[selected].color,2.1);if(ult<100){say('ULTIMATE NOT READY');return}ult=0;if(selected==='Zeus'){for(let en of entities.filter(e=>e.team===1&&e.alive&&e.group.position.distanceTo(player.group.position)<22)){en.hp-=100;burst(en.group.position.clone().add(new THREE.Vector3(0,2,0)),0x72d5ff,2)}say('OLYMPIAN STORM!')}else if(selected==='Athena'){for(let en of entities.filter(e=>e.team===0&&e.alive&&e.group.position.distanceTo(player.group.position)<16))en.hp=Math.min(en.max,en.hp+100);say('DIVINE GUARD!')}else if(selected==='Minotaur'){for(let en of entities.filter(e=>e.team===1&&e.alive&&e.group.position.distanceTo(player.group.position)<16)){en.hp-=125;burst(en.group.position.clone(),0xc6a078,2)}say('MAZE BREAKER!')}
  else if(selected==='Cerberus'){for(let ally of entities.filter(e=>e.team===0&&e.alive&&e.group.position.distanceTo(player.group.position)<18))ally.hp=Math.min(ally.max,ally.hp+135);say('GATEKEEPER!')}
@@ -254,6 +281,7 @@ if(!en.alive){if(en.respawnAt&&performance.now()>=en.respawnAt){en.hp=en.max;en.
   const foes=entities.filter(x=>x.team!==en.team&&x.alive);
   const allies=entities.filter(x=>x.team===en.team&&x.alive);
   const objective=new THREE.Vector3(0,0,0);
+  const role=defs[en.name].role;
   // Role-aware target scoring: pressure vulnerable rivals and threats on the point.
   let target=foes.sort((a,b)=>{
    const score=foe=>{
@@ -268,7 +296,6 @@ if(!en.alive){if(en.respawnAt&&performance.now()>=en.respawnAt){en.hp=en.max;en.
    return score(a)-score(b);
   })[0];
   const targetDist=target?en.group.position.distanceTo(target.group.position):Infinity;
-  const role=defs[en.name].role;
   const desired=role==='VANGUARD'?5.5:role==='SHADOW'?3.2:role==='STRATEGIST'?11:9;
   let destination=objective.clone();
   if(target&&targetDist<23){
