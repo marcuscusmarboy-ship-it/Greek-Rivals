@@ -93,7 +93,7 @@ function makeGod(name,team,isPlayer=false){
  }
  group.userData={armPivots,legPivots,phase:Math.random()*Math.PI*2};
  const hp=d.hp;group.position.set((Math.random()-.5)*38,0,(Math.random()-.5)*38);scene.add(group);
- const ent={name,team,group,hp,max:hp,speed:d.speed,baseSpeed:d.speed,player:isPlayer,cdQ:0,cdE:0,ai:Math.random()*2,attack:0,alive:true,respawnAt:0,stunUntil:0,slowUntil:0,regenUntil:0};entities.push(ent);return ent;
+ const ent={name,team,group,hp,max:hp,speed:d.speed,baseSpeed:d.speed,player:isPlayer,cdQ:0,cdE:0,ai:Math.random()*2,attack:0,attackUntil:0,alive:true,respawnAt:0,stunUntil:0,slowUntil:0,regenUntil:0};entities.push(ent);return ent;
 }
 function say(t){$('toast').textContent=t;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,1600)}
 function start(){if(running)return;running=true;arena();player=makeGod(selected,0,true);player.group.position.set(0,0,13);const roster=Object.keys(defs);for(let i=0;i<5;i++)makeGod(roster[(i+1)%roster.length],0);for(let i=0;i<6;i++)makeGod(roster[(i+3)%roster.length],1);
@@ -121,7 +121,7 @@ function heroEffect(name,pos,color,size=1){
  effects.push({mesh,life:.72,size,spin:name==='Kronos'?1.8:name==='Hermes'?3.2:1.15});
 }
 function targetPoint(){raycaster.setFromCamera(mouse,camera);let p=new THREE.Vector3();raycaster.ray.intersectPlane(groundPlane,p);return p}
-function fire(){if(!running||!player.alive)return;let now=performance.now();if(now-lastShot<330)return;lastShot=now;let from=player.group.position.clone().add(new THREE.Vector3(0,2,0));let to=targetPoint();let synergy=teamUps.find(t=>(t[0]===selected||t[1]===selected)&&entities.some(e=>e.team===0&&e.alive&&e.name===(t[0]===selected?t[1]:t[0])&&e.group.position.distanceTo(player.group.position)<12));let damage=(selected==='Athena'?22:30)+(synergy&&synergy[2]==='LABYRINTH WAR'?9:0);shoot(from,to,0,damage,defs[selected].color,30)}
+function fire(){if(!running||!player.alive)return;let now=performance.now();if(now-lastShot<330)return;lastShot=now;player.attackUntil=now+240;let from=player.group.position.clone().add(new THREE.Vector3(0,2,0));let to=targetPoint();let synergy=teamUps.find(t=>(t[0]===selected||t[1]===selected)&&entities.some(e=>e.team===0&&e.alive&&e.name===(t[0]===selected?t[1]:t[0])&&e.group.position.distanceTo(player.group.position)<12));let damage=(selected==='Athena'?22:30)+(synergy&&synergy[2]==='LABYRINTH WAR'?9:0);shoot(from,to,0,damage,defs[selected].color,30)}
 function ability(key){if(!running||!player.alive)return;let now=performance.now(),p=player.group.position;
  if(key==='q'&&player.cdQ>now)return;if(key==='e'&&player.cdE>now)return;heroEffect(selected,p.clone().add(new THREE.Vector3(0,1.1,0)),defs[selected].color,1.05);
  if(key==='q'){player.cdQ=now+7000;if(selected==='Zeus'){for(let en of entities.filter(e=>e.team===1&&e.alive).sort((a,b)=>a.group.position.distanceTo(p)-b.group.position.distanceTo(p)).slice(0,3)){if(en.group.position.distanceTo(p)<18){en.hp-=48;burst(en.group.position.clone().add(new THREE.Vector3(0,2,0)),0x7bdcff,1.5)}}say('CHAIN LIGHTNING!')}
@@ -236,7 +236,8 @@ function update(dt){time+=dt;let p=player.group.position;let activeTeamUp=teamUp
   if(parts&&parts.armPivots){
    const moved=parts.lastPos?en.group.position.distanceTo(parts.lastPos)>.012:false;parts.lastPos=en.group.position.clone();const moving=en.alive&&(moved||(en.player&&(keys.w||keys.a||keys.s||keys.d)))?1:0;
    const swing=Math.sin(time*10+(parts.phase||0))*moving*.48;
-   parts.armPivots[0].rotation.x=swing;parts.armPivots[1].rotation.x=-swing;
+   const strike=en.attackUntil>performance.now()?Math.sin((1-(en.attackUntil-performance.now())/240)*Math.PI)*1.15:0;
+   parts.armPivots[0].rotation.x=swing;parts.armPivots[1].rotation.x=-swing-strike;
    parts.legPivots[0].rotation.x=-swing;parts.legPivots[1].rotation.x=swing;
    en.group.position.y=en.alive?Math.abs(Math.sin(time*8+(parts.phase||0)))*.045*moving:0;
   }
@@ -271,7 +272,7 @@ if(!en.alive){if(en.respawnAt&&performance.now()>=en.respawnAt){en.hp=en.max;en.
    botAbility(en,target,performance.now());
    en.attack-=dt;
    const range=role==='VANGUARD'?8:role==='SHADOW'?12:17;
-   if(en.attack<=0&&targetDist<range){en.attack=role==='DUELIST'?.85:role==='SHADOW'?.72:1.15;shoot(en.group.position.clone().add(new THREE.Vector3(0,2,0)),target.group.position.clone().add(new THREE.Vector3(0,1.5,0)),en.team,role==='DUELIST'?20:role==='SHADOW'?18:16,en.team?0xff7777:0x8bd8ff,role==='SHADOW'?23:19);en.ultCharge=Math.min(100,(en.ultCharge||0)+7);}
+   if(en.attack<=0&&targetDist<range){en.attack=role==='DUELIST'?.85:role==='SHADOW'?.72:1.15;en.attackUntil=performance.now()+240;shoot(en.group.position.clone().add(new THREE.Vector3(0,2,0)),target.group.position.clone().add(new THREE.Vector3(0,1.5,0)),en.team,role==='DUELIST'?20:role==='SHADOW'?18:16,en.team?0xff7777:0x8bd8ff,role==='SHADOW'?23:19);en.ultCharge=Math.min(100,(en.ultCharge||0)+7);}
   }else{
    en.ai-=dt;
    if(en.ai<=0){en.ai=.6;const wander=new THREE.Vector3((Math.random()-.5)*5,0,(Math.random()-.5)*5);en.group.position.add(wander);}
