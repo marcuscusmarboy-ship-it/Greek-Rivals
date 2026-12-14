@@ -1,6 +1,6 @@
 # GREEK RIVALS
 
-A browser-playable third-person 3D mythological arena game. Choose an Olympian or a legendary monster, fight alongside AI teammates, contest the central sanctuary, and charge your ultimate.
+A browser-playable third-person 3D mythological arena game. Choose a god, hero, monster, Titan, or shadow, fight alongside AI teammates, contest the central sanctuary, and charge your ultimate.
 
 ## Play
 
@@ -10,7 +10,7 @@ https://marcuscusmarboy-ship-it.github.io/Greek-Rivals/
 
 For a local run, clone the repository and run `python3 -m http.server 8000` from its folder, then open http://localhost:8000. The game needs an internet connection to load Three.js from jsDelivr.
 
-## Launch roster — 9 champions
+## Launch roster — 12 champions
 
 | Champion | Role | Q | E | Ultimate |
 |---|---|---|---|---|
@@ -23,12 +23,15 @@ For a local run, clone the repository and run `python3 -m http.server 8000` from
 | Hydra | Duelist | Regenerating Scales | Venom Fan | Many-Headed Onslaught |
 | Hades | Strategist | Soul Well | Shade Step | Underworld Veil |
 | Kronos | Strategist | Time Dilation | Chrono Shift | Age of Titans |
+| Hermes | Shadow | Blink Flurry | Winged Dash | Messenger’s Circuit |
+| Thanatos | Shadow | Death Mark | Shadowstep | Soul Harvest |
+| Perseus | Shadow | Mirror Guard | Helm of Invisibility | Gorgon Reflection |
 
-The six new monster/Titan/villain champions each have a distinct silhouette element, role stats, and individual Q/E/ultimate behavior. The selection screen displays each character's kit.
+The six monster/Titan/villain champions and three Shadows each have individual Q/E/ultimate kits. The Shadows are high-mobility flankers: Hermes specializes in rapid movement, Thanatos marks and pursues targets with cooldown resets on eliminations, and Perseus uses brief invisibility and projectile reflection. Their models have prototype silhouette details; final character art and animations are still future work. The selection screen displays each character's kit.
 
 ## Team-up synergies
 
-- **Stone & Shield — Athena + Medusa:** Athena gains gradual self-recovery while Medusa is nearby.
+- **Stone & Shield — Athena + Medusa:** The player gains gradual self-recovery while the paired ally is nearby.
 - **Labyrinth War — Ares + Minotaur:** Ares gains bonus basic-attack damage while Minotaur is nearby.
 - **Thunder Through Time — Zeus + Kronos:** Zeus builds ultimate charge faster while Kronos is nearby.
 
@@ -39,7 +42,7 @@ Team-ups activate when the matching AI ally is alive and close to the player.
 - Third-person arena with a central capture objective.
 - Five AI allies and six AI opponents.
 - Basic attacks, Q/E abilities, dash, ultimate, respawns, pause, match timer, score limit, and elimination stats.
-- Hero-specific ability labels and role information.
+- Hero-specific ability labels and role information, across four roles: Vanguard, Duelist, Strategist, and Shadow.
 
 ## Controls
 
