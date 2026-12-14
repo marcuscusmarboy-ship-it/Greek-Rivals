@@ -135,6 +135,44 @@ function botAbility(en,target,now){
    en.cdE=now+8500;
   }
  }
+ if(en.cdE<now&&target&&dist<18){
+  let used=false;
+  if(en.name==='Zeus'){const dir=target.group.position.clone().sub(pos);dir.y=0;pos.addScaledVector(dir.normalize(),4.5);burst(pos.clone().add(new THREE.Vector3(0,1,0)),0x72d5ff,1.7);used=true;}
+  else if(en.name==='Medusa'){target.stunUntil=now+450;target.hp-=24;burst(target.group.position.clone().add(new THREE.Vector3(0,1.5,0)),0x73c9a5,1.4);used=true;}
+  else if(en.name==='Hydra'){for(let foe of foes.filter(x=>x.group.position.distanceTo(pos)<12)){foe.hp-=22;burst(foe.group.position.clone().add(new THREE.Vector3(0,1,0)),color,.9)}used=true;}
+  else if(en.name==='Athena'){en.hp=Math.min(en.max,en.hp+38);for(let ally of allies.filter(x=>x.group.position.distanceTo(pos)<8))ally.hp=Math.min(ally.max,ally.hp+25);used=true;}
+  else if(en.name==='Kronos'){en.hp=Math.min(en.max,en.hp+42);en.speed=en.baseSpeed*1.4;en.speedBoostUntil=now+1800;used=true;}
+  else if(en.name==='Hades'){for(let foe of foes.filter(x=>x.group.position.distanceTo(pos)<7))foe.slowUntil=now+1800;used=true;}
+  else if(en.name==='Perseus'){en.reflectUntil=now+1300;en.stealthUntil=now+900;used=true;}
+  if(used)en.cdE=now+8500;
+ }
+ if(!en.ultCharge)en.ultCharge=0;
+ if(en.ultCharge>=100)botUltimate(en,now);
+}
+function botUltimate(en,now){
+ const p=en.group.position,color=defs[en.name].color;
+ const foes=entities.filter(x=>x.team!==en.team&&x.alive);
+ const allies=entities.filter(x=>x.team===en.team&&x.alive);
+ const nearbyF=foes.filter(x=>x.group.position.distanceTo(p)<({Zeus:22,Medusa:15,Hydra:19,Hades:14,Kronos:18,Hermes:18,Thanatos:17,Perseus:13}[en.name]||16));
+ const nearbyA=allies.filter(x=>x.group.position.distanceTo(p)<18);
+ if(en.ultCharge<100||!nearbyF.length&&!['Athena','Cerberus','Hades','Kronos'].includes(en.name))return;
+ en.ultCharge=0;en.ultReadyAt=now+18000;
+ const hit=(amount)=>nearbyF.forEach(x=>{x.hp-=amount;burst(x.group.position.clone().add(new THREE.Vector3(0,1.5,0)),color,1.8)});
+ switch(en.name){
+  case 'Zeus':hit(85);break;
+  case 'Athena':nearbyA.forEach(x=>x.hp=Math.min(x.max,x.hp+90));break;
+  case 'Ares':hit(95);break;
+  case 'Minotaur':hit(110);nearbyF.forEach(x=>x.stunUntil=now+800);break;
+  case 'Cerberus':nearbyA.forEach(x=>x.hp=Math.min(x.max,x.hp+115));break;
+  case 'Medusa':hit(75);nearbyF.forEach(x=>x.stunUntil=now+950);break;
+  case 'Hydra':hit(90);en.hp=Math.min(en.max,en.hp+85);break;
+  case 'Hades':nearbyA.forEach(x=>x.hp=Math.min(x.max,x.hp+115));nearbyF.forEach(x=>x.slowUntil=now+2500);break;
+  case 'Kronos':hit(80);nearbyA.forEach(x=>x.hp=Math.min(x.max,x.hp+65));break;
+  case 'Hermes':hit(90);en.speed=en.baseSpeed*1.6;en.speedBoostUntil=now+3500;break;
+  case 'Thanatos':hit(95);en.hp=Math.min(en.max,en.hp+70);en.cdQ=0;en.cdE=0;break;
+  case 'Perseus':en.reflectUntil=now+4000;hit(65);break;
+ }
+ burst(p.clone().add(new THREE.Vector3(0,1,0)),color,2.8);
 }
 function update(dt){time+=dt;let p=player.group.position;let activeTeamUp=teamUps.find(t=>(t[0]===selected||t[1]===selected)&&entities.some(e=>e.team===0&&e.alive&&e.name===(t[0]===selected?t[1]:t[0])&&e.group.position.distanceTo(p)<12));if(activeTeamUp){if(activeTeamUp[2]==='STONE & SHIELD')player.hp=Math.min(player.max,player.hp+2*dt);if(activeTeamUp[2]==='THUNDER THROUGH TIME'&&selected==='Zeus')ult=Math.min(100,ult+1.5*dt);}if(player.alive){let v=new THREE.Vector3((keys.d?1:0)-(keys.a?1:0),0,(keys.s?1:0)-(keys.w?1:0));if(v.lengthSq())v.normalize();p.addScaledVector(v,player.speed*dt);p.x=THREE.MathUtils.clamp(p.x,-28,28);p.z=THREE.MathUtils.clamp(p.z,-28,28);let at=targetPoint();let dir=at.clone().sub(p);dir.y=0;if(dir.lengthSq()>.1)player.group.rotation.y=Math.atan2(dir.x,dir.z);
  if(keys[' ']&&player.cdE<performance.now()){} }
@@ -169,13 +207,13 @@ function update(dt){time+=dt;let p=player.group.position;let activeTeamUp=teamUp
    botAbility(en,target,performance.now());
    en.attack-=dt;
    const range=role==='VANGUARD'?8:role==='SHADOW'?12:17;
-   if(en.attack<=0&&targetDist<range){en.attack=role==='DUELIST'?.85:role==='SHADOW'?.72:1.15;shoot(en.group.position.clone().add(new THREE.Vector3(0,2,0)),target.group.position.clone().add(new THREE.Vector3(0,1.5,0)),en.team,role==='DUELIST'?20:role==='SHADOW'?18:16,en.team?0xff7777:0x8bd8ff,role==='SHADOW'?23:19);}
+   if(en.attack<=0&&targetDist<range){en.attack=role==='DUELIST'?.85:role==='SHADOW'?.72:1.15;shoot(en.group.position.clone().add(new THREE.Vector3(0,2,0)),target.group.position.clone().add(new THREE.Vector3(0,1.5,0)),en.team,role==='DUELIST'?20:role==='SHADOW'?18:16,en.team?0xff7777:0x8bd8ff,role==='SHADOW'?23:19);en.ultCharge=Math.min(100,(en.ultCharge||0)+7);}
   }else{
    en.ai-=dt;
    if(en.ai<=0){en.ai=.6;const wander=new THREE.Vector3((Math.random()-.5)*5,0,(Math.random()-.5)*5);en.group.position.add(wander);}
   }
  }
- if(en.regenUntil>performance.now())en.hp=Math.min(en.max,en.hp+9*dt);if(en.slowUntil>performance.now())en.speed=en.baseSpeed*.55;else if(en.speedBoostUntil>performance.now())en.speed=en.baseSpeed*1.5;else en.speed=en.baseSpeed;if(en.player&&en.stealthUntil<=performance.now())en.group.visible=true;if(en.hp<=0&&en.alive){en.alive=false;scene.remove(en.group);en.respawnAt=performance.now()+5000;if(en.player){deaths++;say('YOU HAVE FALLEN');}else if(en.team===1){ult=Math.min(100,ult+7);if(en.team!==player.team)kills++;}}
+ if(en.regenUntil>performance.now())en.hp=Math.min(en.max,en.hp+9*dt);if(en.slowUntil>performance.now())en.speed=en.baseSpeed*.55;else if(en.speedBoostUntil>performance.now())en.speed=en.baseSpeed*1.5;else en.speed=en.baseSpeed;if(en.player&&en.stealthUntil<=performance.now())en.group.visible=true;if(!en.player&&en.stealthUntil>performance.now())en.group.visible=false;else if(!en.player)en.group.visible=true;if(en.hp<=0&&en.alive){en.alive=false;scene.remove(en.group);en.respawnAt=performance.now()+5000;if(en.player){deaths++;say('YOU HAVE FALLEN');}else if(en.team===1){ult=Math.min(100,ult+7);if(en.team!==player.team)kills++;}}
  }
  for(let s of shots){s.mesh.position.addScaledVector(s.dir,s.speed*dt);s.life-=dt;for(let en of entities){if(!en.alive||en.team===s.team)continue;if(en.group.position.clone().add(new THREE.Vector3(0,1.5,0)).distanceTo(s.mesh.position)<1){if(en.player&&player.reflectUntil>performance.now()&&s.team===1){s.team=0;s.dir.negate();s.damage*=1.7;s.mesh.position.addScaledVector(s.dir,1.2);break}en.hp-=s.damage;s.life=0;burst(s.mesh.position,s.team===0?0x7bdcff:0xff7b7b,.8);if(en.hp<=0){en.alive=false;scene.remove(en.group);en.respawnAt=performance.now()+5000;if(en.team===1){ult=Math.min(100,ult+8);if(s.team===0){kills++;if(selected==='Thanatos'){player.cdQ=0;player.cdE=0;player.hp=Math.min(player.max,player.hp+35);say('SOUL CLAIMED · COOLDOWNS RESET')}}}else if(en.player)deaths++;}break}}}
  shots=shots.filter(s=>{if(s.life<=0){scene.remove(s.mesh);return false}return true});
