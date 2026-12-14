@@ -11,7 +11,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-const $=id=>document.getElementById(id);
+const $=id=>{let node=document.getElementById(id);if(!node){node=document.createElement('div');node.id=id;node.dataset.recoveredUi='true';(document.getElementById('hud')||document.body).appendChild(node);console.warn('Recovered missing UI node:',id)}return node};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let scene,camera,renderer,clock,player,selected='Zeus',running=false,paused=false,score=[0,0],time=0,entities=[],shots=[],effects=[],keys={},mouse=new THREE.Vector2(),groundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),raycaster=new THREE.Raycaster(),lastShot=0,ult=0,kills=0,deaths=0,objectiveRing=null;
 const defs={
