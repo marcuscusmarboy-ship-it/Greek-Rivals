@@ -60,6 +60,20 @@ Team-ups activate when the matching AI ally is alive and close to the player.
 
 This is still an evolving single-player-versus-AI prototype, not a finished online 6v6 service. It does not yet have network multiplayer, matchmaking, account progression, full character animation, sound, or multiple maps. Next priorities are to improve character models and animation, make AI use character abilities and objective tactics, refine balance, and then build online multiplayer.
 
+## Browser tests
+
+Playwright smoke tests cover the 12-character roster, Shadow ability descriptions, match startup, keyboard controls, pause/resume, browser errors, and a narrow mobile viewport.
+
+Run locally with Node.js installed:
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
+
+GitHub Actions runs the same tests on pushes to `main`, pull requests, and manual workflow dispatches. Test screenshots and traces are uploaded when a run produces them.
+
 ## Deployment
 
 The workflow in `.github/workflows/pages.yml` deploys the static game to GitHub Pages after pushes to `main`. If Pages has not been configured, open **Settings → Pages** and select **GitHub Actions** as the source.
