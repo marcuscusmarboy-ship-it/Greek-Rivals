@@ -1,30 +1,45 @@
 # GREEK RIVALS
 
-A browser-playable, third-person 3D mythological arena game. Choose an Olympian champion, fight alongside AI teammates, contest the central sanctuary, and charge your ultimate by taking part in the battle.
+A browser-playable third-person 3D mythological arena game. Choose an Olympian or a legendary monster, fight alongside AI teammates, contest the central sanctuary, and charge your ultimate.
 
 ## Play
 
-After GitHub Pages is enabled and the deployment workflow completes, the game will be available at:
+Once GitHub Pages is enabled and the deployment workflow completes:
 
 https://marcuscusmarboy-ship-it.github.io/Greek-Rivals/
 
-You can also run it locally. Clone the repository, then from its folder run:
+For a local run, clone the repository and run `python3 -m http.server 8000` from its folder, then open http://localhost:8000. The game needs an internet connection to load Three.js from jsDelivr.
 
-```bash
-python3 -m http.server 8000
-```
+## Launch roster — 9 champions
 
-Open http://localhost:8000 in a modern browser. An internet connection is required because Three.js is loaded from jsDelivr.
+| Champion | Role | Q | E | Ultimate |
+|---|---|---|---|---|
+| Zeus | Duelist | Chain Light | Thunderstep | Olympian Storm |
+| Athena | Vanguard | Aegis Restore | Spear Lunge | Divine Guard |
+| Ares | Vanguard | War Cry | Blade Rush | God of War |
+| Minotaur | Vanguard | Labyrinth Wall | Bull Charge | Maze Breaker |
+| Cerberus | Vanguard | Triune Guard | Hellhound Leap | Gatekeeper |
+| Medusa | Duelist | Petrifying Gaze | Serpent Volley | Stone Garden |
+| Hydra | Duelist | Regenerating Scales | Venom Fan | Many-Headed Onslaught |
+| Hades | Strategist | Soul Well | Shade Step | Underworld Veil |
+| Kronos | Strategist | Time Dilation | Chrono Shift | Age of Titans |
 
-## Current playable build
+The six new monster/Titan/villain champions each have a distinct silhouette element, role stats, and individual Q/E/ultimate behavior. The selection screen displays each character's kit.
 
-- Third-person 3D arena set in a stylized Olympian sanctuary.
-- Choose Zeus, Athena, or Ares, each with distinct health, movement, and ability behavior.
-- WASD movement, mouse aiming, projectile attacks, dash, Q/E abilities, and R ultimate.
-- Five AI allies and six AI opponents populate each match.
-- AI fighters attack opponents, move around the arena, and return after a respawn delay.
-- Capture the central sanctuary to earn team points.
-- Three-minute match timer, score limit, health display, ultimate charge, elimination/death stats, pause screen, and victory/defeat screen.
+## Team-up synergies
+
+- **Stone & Shield — Athena + Medusa:** Athena gains gradual self-recovery while Medusa is nearby.
+- **Labyrinth War — Ares + Minotaur:** Ares gains bonus basic-attack damage while Minotaur is nearby.
+- **Thunder Through Time — Zeus + Kronos:** Zeus builds ultimate charge faster while Kronos is nearby.
+
+Team-ups activate when the matching AI ally is alive and close to the player.
+
+## Match features
+
+- Third-person arena with a central capture objective.
+- Five AI allies and six AI opponents.
+- Basic attacks, Q/E abilities, dash, ultimate, respawns, pause, match timer, score limit, and elimination stats.
+- Hero-specific ability labels and role information.
 
 ## Controls
 
@@ -38,19 +53,10 @@ Open http://localhost:8000 in a modern browser. An internet connection is requir
 | R | Ultimate (charges during combat) |
 | Escape | Pause / resume |
 
-## Current scope
+## Current scope and next steps
 
-This is a playable single-player-versus-AI foundation, not yet a finished commercial game or online 6v6 service. It does not currently include real network multiplayer, matchmaking, account progression, controller support, or a full roster of gods. The characters use prototype 3D meshes rather than final animated character models.
-
-## Development roadmap
-
-1. Distinct hero models, animations, sound, and more readable ability effects.
-2. Smarter AI navigation, team roles, objective tactics, and balanced respawns.
-3. Expand the roster with more Greek gods, heroes, and team-up abilities.
-4. Add additional maps and game modes.
-5. Add settings, accessibility, controller support, and performance options.
-6. Build authoritative online multiplayer and matchmaking.
+This is still an evolving single-player-versus-AI prototype, not a finished online 6v6 service. It does not yet have network multiplayer, matchmaking, account progression, full character animation, sound, or multiple maps. Next priorities are to improve character models and animation, make AI use character abilities and objective tactics, refine balance, and then build online multiplayer.
 
 ## Deployment
 
-The workflow in `.github/workflows/pages.yml` deploys the static game to GitHub Pages when changes are pushed to `main`. In the repository's **Settings → Pages**, choose **GitHub Actions** as the build and deployment source if Pages has not been enabled yet.
+The workflow in `.github/workflows/pages.yml` deploys the static game to GitHub Pages after pushes to `main`. If Pages has not been configured, open **Settings → Pages** and select **GitHub Actions** as the source.
